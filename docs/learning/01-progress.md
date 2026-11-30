@@ -20,7 +20,15 @@ Tracking status against [00-roadmap.md](./00-roadmap.md).
       `~/.bashrc` adds `/usr/local/go/bin` and `$HOME/go/bin` to `PATH`.
       `golangci-lint` deferred until Project 1 needs it
 
-## Project 1: Go Foundations & the Pure Domain ← up next
+## Project 1: Go Foundations & the Pure Domain (in progress)
+
+- [x] Step 1: `go mod init` + standard layout. Module
+      `github.com/sir-collins/memento-mori/api` in `api/go.mod` (`go 1.27.4`).
+      `api/cmd/server/main.go` is a thin `package main` that prints a line;
+      `api/internal/life/doc.go` holds only the `// Package life` comment.
+      Checked with `go build ./...`, `go vet ./...`, `go run ./cmd/server`,
+      `gofmt -l .` and `go doc ./internal/life`
+- [ ] Step 2: Go basics in `life`: structs, typed-string consts, errors as values ← up next
 
 ## Project 2: JSON API
 
