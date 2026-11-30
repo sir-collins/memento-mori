@@ -85,3 +85,50 @@ tarball ("Permission denied"). The fix was to move the file to
 
 **Deferred:** `golangci-lint` gets installed in Project 1, when linting
 comes up on the roadmap.
+
+## 2026-11-30: Project 1, Step 1: the Go module and layout
+
+First Go code. Nothing clever yet, just the skeleton the rest of the
+backend hangs on:
+
+```
+api/
+├── go.mod
+├── cmd/server/main.go
+└── internal/life/doc.go
+```
+
+**The module lives in `api/`, not the repo root.** `web/` will be its own npm
+project, so each half of the monorepo gets its own toolchain root. Go
+commands (`go build ./...`, `go test ./...`) run from `api/`.
+
+**Module path `github.com/sir-collins/memento-mori/api`.** Every import path
+inside the module starts with it, so the domain package is imported as
+`github.com/sir-collins/memento-mori/api/internal/life`. It looks like a URL
+because that's where `go get` would find it. A short local name like
+`memento-mori/api` also builds, but it could never be fetched.
+
+**Packages are folders; capitals are exports.** Every `.go` file in a folder
+shares one package. A capitalised name (`BuildSummary`) is visible to other
+packages, and a lowercase one isn't. There are no `public`/`private` keywords.
+
+**`cmd/<name>` holds programs.** A folder with `package main` and `func
+main()` builds into an executable, so `cmd/server` becomes `server`. `main`
+stays thin: the logic goes in packages that tests can import.
+
+**`internal/` is enforced by the compiler.** Only code under the folder that
+*contains* `internal/` (here `api/`) can import it. Another module
+importing `.../api/internal/life` fails to build. For an app, putting nearly
+everything under `internal/` is the normal choice: we can reshape it freely.
+
+**The package comment lives in `doc.go`.** Per the commenting standards,
+each package gets exactly one `// Package life ...` comment, and a
+dedicated file gives it an obvious home. `go doc ./internal/life` prints it.
+
+**Gotcha: `go mod init` writes the full patch version.** `go.mod` says
+`go 1.27.4`, not `go 1.27`. Since Go 1.21, the `go` line is a real minimum
+toolchain requirement, and `go mod init` fills in the exact version you're
+running. That's fine for us; it only matters for people on older Go.
+
+**No `go.sum` yet.** That file records checksums of outside dependencies.
+We only use the standard library, so there's nothing to record.

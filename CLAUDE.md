@@ -6,7 +6,7 @@
 owner is new to Go and wants to go deep on a modern React stack. The goal is
 understanding, not shipping fast.
 
-- `api/`: Go backend (stdlib `net/http`, Go 1.22+ routing). The module is created in Project 1.
+- `api/`: Go backend (stdlib `net/http`, Go 1.22+ routing). Module `github.com/sir-collins/memento-mori/api`, rooted at `api/go.mod`.
 - `web/`: React + TypeScript + Vite frontend (TanStack Router/Query/Form/Table/Virtual,
   Zustand, shadcn/ui + Tailwind, Zod, Vitest, MSW). Created in Project 3.
 - `docs/learning/`: roadmap, progress and build journal. **Read
