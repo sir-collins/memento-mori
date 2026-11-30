@@ -28,7 +28,13 @@ Tracking status against [00-roadmap.md](./00-roadmap.md).
       `api/internal/life/doc.go` holds only the `// Package life` comment.
       Checked with `go build ./...`, `go vet ./...`, `go run ./cmd/server`,
       `gofmt -l .` and `go doc ./internal/life`
-- [ ] Step 2: Go basics in `life`: structs, typed-string consts, errors as values ← up next
+- [x] Step 2: Go basics in `life`. `summary.go`: `Summary` struct (no JSON tags
+      yet), consts `WeeksPerYear = 52` / `MaxTargetYears = 120`,
+      `ValidateTargetYears`. `week.go`: `WeekStatus` typed string (`past`,
+      `current`, `future`) with a value-receiver `Valid()` method. `errors.go`:
+      sentinel `ErrInvalidTargetYears`. `life_test.go`: first tests, covering the
+      bounds via `errors.Is`, `%w` wrapping and `Valid()`. All in `api/internal/life/`
+- [ ] Step 3: `time.Time` + normalising dates to UTC midnight ← up next
 
 ## Project 2: JSON API
 
