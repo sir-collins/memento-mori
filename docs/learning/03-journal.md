@@ -132,3 +132,46 @@ running. That's fine for us; it only matters for people on older Go.
 
 **No `go.sum` yet.** That file records checksums of outside dependencies.
 We only use the standard library, so there's nothing to record.
+
+## 2026-11-30: Project 1, Step 2: Go basics in `life`
+
+The `life` package got its vocabulary, but no date maths yet: a `Summary`
+struct, a `WeekStatus` enum, one method, one sentinel error and the first
+tests. `go test ./...` has something to run for the first time.
+
+**Structs and zero values.** `Summary` is just five `int` fields. Go has no
+constructors and no `undefined`: `Summary{}` is a valid value with every
+count at 0, so types are designed so that "all zeros" means something
+sensible ("nothing computed yet"). No `json:"..."` tags: JSON is an HTTP
+concern, and Project 2 decides whether the API reuses this type.
+
+**Typed strings instead of an `enum` keyword.** `type WeekStatus string`
+plus three constants. We picked strings over `iota` ints because these
+values will leave the program as JSON (`"status":"past"`) and read well in
+logs. The type stops a plain `string` *variable* from being passed by
+accident, but `WeekStatus("banana")` still compiles. Hence `Valid()`.
+
+**Methods are functions with a receiver.** `func (s WeekStatus) Valid()
+bool`. The `(s WeekStatus)` is the receiver, Go's `this`. It's a *value*
+receiver (a copy), which suits a small value that's never modified.
+Pointer receivers come when something must change in place.
+
+**Errors are values.** `ValidateTargetYears` returns an `error`, and `nil`
+means success. `ErrInvalidTargetYears` is a *sentinel*: a package-level
+variable callers compare against with `errors.Is`. `errors.Is` also sees
+through wrapping (`fmt.Errorf("parse request: %w", err)`), and there's a
+test proving it. Project 2 will turn that error into a `400`.
+
+**Clamp, don't reject.** Only a target age outside 1–120 is an error. A
+future birthdate or an age past the target is a legitimate state (all
+weeks future / all weeks past) and gets clamped in `BuildSummary` later.
+
+**Gotcha: a sentinel's message can't easily use a constant.**
+`errors.New("... " + strconv.Itoa(MaxTargetYears))` works, but it hides a
+simple value behind code. We kept the literal `120` in the message, with a
+comment saying to update both together.
+
+**Preview of table-driven tests.** The validation test is already a slice of
+`{name, input, want}` cases run through `t.Run`, so each case shows up as
+its own subtest (`TestValidateTargetYears/upper_bound`). The dedicated
+testing step goes deeper.
