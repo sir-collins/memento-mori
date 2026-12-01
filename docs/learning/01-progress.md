@@ -34,7 +34,13 @@ Tracking status against [00-roadmap.md](./00-roadmap.md).
       `current`, `future`) with a value-receiver `Valid()` method. `errors.go`:
       sentinel `ErrInvalidTargetYears`. `life_test.go`: first tests, covering the
       bounds via `errors.Is`, `%w` wrapping and `Valid()`. All in `api/internal/life/`
-- [ ] Step 3: `time.Time` + normalising dates to UTC midnight ← up next
+- [x] Step 3: `time.Time` + normalising dates to UTC midnight.
+      `api/internal/life/date.go` (unexported): `dateOnly` (local calendar date →
+      UTC midnight), `daysBetween` (exact across DST), `birthdayInYear` +
+      `isLeapYear`. **Decision:** a 29 Feb birthday falls on **28 Feb** in common
+      years. `date_test.go` covers Nairobi/LA local dates, the NY 2026 DST change,
+      leap and century years, and imports `time/tzdata`
+- [ ] Step 4: `BuildSummary`: weeks lived, current week, weeks remaining (clamped) ← up next
 
 ## Project 2: JSON API
 
