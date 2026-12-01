@@ -175,3 +175,47 @@ comment saying to update both together.
 `{name, input, want}` cases run through `t.Run`, so each case shows up as
 its own subtest (`TestValidateTargetYears/upper_bound`). The dedicated
 testing step goes deeper.
+
+## 2026-12-01: Project 1, Step 3: dates, UTC midnight and DST
+
+Three small unexported helpers in `api/internal/life/date.go`: `dateOnly`,
+`daysBetween` and `birthdayInYear`. Every later step depends on them.
+
+**An instant is not a date.** A `time.Time` is an exact moment plus a
+location used for display. The app works in *calendar dates* (a birthdate,
+"today"). Go has no date type, so the convention is: **a date is midnight
+UTC on that day.** Every date inside `life` has that form.
+
+**The DST trap.** `int(b.Sub(a).Hours() / 24)` assumes 24-hour days. In New
+York, 8 March 2026 had 23 hours, so midnight 7 March → midnight 9 March is
+47 hours, and the naive count says **1** day. UTC has no DST, so once both
+ends are UTC midnight, dividing by `24 * time.Hour` is exact. A test
+(`TestNaiveDayCountLosesADayAcrossDST`) records the failure on purpose.
+
+**The `Truncate` trap.** `t.UTC().Truncate(24 * time.Hour)` looks like
+"date only", but it converts first. 01:00 on 1 December in Nairobi is 22:00
+on 30 November in UTC, so you get yesterday. `dateOnly` reads `t.Date()` *in
+t's own zone* and rebuilds it with `time.Date(..., time.UTC)`. Whoever calls
+`life` decides whose "today" it is by passing `now` in that person's zone.
+
+**Decision: 29 February birthdays fall on 28 February in common years.**
+`AddDate` would quietly roll over to 1 March (the legal rule in some
+countries). We chose 28 February so the birthday stays in February, and
+wrote it explicitly in `birthdayInYear`, with a doc comment and tests for
+2027 (common), 2100 (century, not leap) and 2400 (divisible by 400).
+
+**`Equal`, not `==`.** `==` compares a `Time`'s internals: location and the
+monotonic clock reading `time.Now()` attaches. Two values for the same
+instant can fail `==`. The tests use `Equal`.
+
+**`_ "time/tzdata"` in the tests.** `time.LoadLocation` reads the OS zone
+database. WSL has one, but a minimal container may not. The blank import
+(`_` = import for its side effect only) builds the database into the test
+binary.
+
+**Gotcha: hand-aligned comments.** Two `// UTC±n` comments on neighbouring
+lines got an extra space added by hand, to line them up. The two lines were
+already the same length, so `gofmt` (which aligns consecutive trailing
+comments itself) took the space back out. `gofmt -l .` caught it and
+`gofmt -w` fixed it. The lesson: let the tool format, don't hand-align. An
+editor that formats on save avoids this entirely.
