@@ -40,7 +40,15 @@ Tracking status against [00-roadmap.md](./00-roadmap.md).
       `isLeapYear`. **Decision:** a 29 Feb birthday falls on **28 Feb** in common
       years. `date_test.go` covers Nairobi/LA local dates, the NY 2026 DST change,
       leap and century years, and imports `time/tzdata`
-- [ ] Step 4: `BuildSummary`: weeks lived, current week, weeks remaining (clamped) ← up next
+- [x] Step 4: `BuildSummary(birthDate, now, targetYears) (Summary, error)` in
+      `api/internal/life/summary.go`. Rows start on each birthday; the week within a
+      row is `min(days/7, 51)`, so the 1–2 leftover days fold into week 52 (the
+      week-53 rule). The unexported `weekPosition` does the locating, and Step 5 will
+      reuse it so the grid and counter agree. Future births and ages past the target
+      are clamped (`CurrentWeek` 0). `summary_test.go`: 13 cases + an invariant check
+      (lived + current + remaining = total) + invalid targets. Coverage 100%.
+      `docs/02-commenting-standards.md` example now returns `(Summary, error)`
+- [ ] Step 5: per-week cells with date ranges ← up next
 
 ## Project 2: JSON API
 
