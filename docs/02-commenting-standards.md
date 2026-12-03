@@ -15,7 +15,7 @@ the identifier's name.
 ```go
 // BuildSummary returns the lived/remaining week counts for a life of
 // targetYears, measured at now.
-func BuildSummary(birthDate, now time.Time, targetYears int) Summary
+func BuildSummary(birthDate, now time.Time, targetYears int) (Summary, error)
 ```
 
 Every package gets one package comment (`// Package life …`) in one of its

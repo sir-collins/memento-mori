@@ -219,3 +219,52 @@ already the same length, so `gofmt` (which aligns consecutive trailing
 comments itself) took the space back out. `gofmt -l .` caught it and
 `gofmt -w` fixed it. The lesson: let the tool format, don't hand-align. An
 editor that formats on save avoids this entirely.
+
+## 2026-12-04: Project 1, Step 4: `BuildSummary`
+
+The first public function that does real work:
+`BuildSummary(birthDate, now, targetYears) (Summary, error)`.
+
+**The row model and the week-53 rule.** Each grid row is one year of age,
+from a birthday to the day before the next. A row has 52 weeks; 52 × 7 =
+364, so the last week takes the 1–2 leftover days. In code it's one cap:
+`week = min(days/7, WeeksPerYear-1)`. There is never a week 53, so the grid
+is always exactly `targetYears × 52` cells and every row starts on a birthday.
+`min` is a built-in since Go 1.21.
+
+**One place decides where today is.** The unexported `weekPosition(birth,
+today) (age, week)` does the locating. Step 5 will reuse it to mark the
+current cell, so the counter and the grid can't disagree.
+
+**Clamp, don't reject.** A future birthdate gives every week remaining, and
+an age at or past the target gives every week lived; both have
+`CurrentWeek` 0. Only a bad target age is an error.
+
+**`(T, error)` and zero values.** On error, `BuildSummary` returns
+`Summary{}` with the error, and callers must not use the summary. A test
+checks both halves.
+
+**Guard clauses.** The odd cases come first, each with an early `return`:
+invalid target, future birth, past the target. The normal calculation then
+reads top to bottom, unindented, with no `else`.
+
+**Passing `now` in.** `BuildSummary` never calls `time.Now()`, so a test
+can pin "today" to 13 March 1991 and get the same answer forever.
+
+**Testing a property, not just examples.** Besides 13 fixed cases (week
+boundaries on days 6/7, days 357 and 364 in week 52, the first birthday as
+week 53, 29 February births, a Los Angeles evening that crosses a week
+boundary in UTC, future birth, the target birthday), every case checks
+`lived + (current ? 1 : 0) + remaining == total`. `go test -cover` reports
+100% of statements.
+
+**Gotcha: pick test dates that actually discriminate.** A time-zone test
+only proves something if the local date and the UTC date land in *different*
+weeks. The first date considered (30 November) was day 261 vs 262 of the
+row, which is the same week either way, so the test would have passed even
+with the bug. 27 November (day 258 vs 259) sits on a boundary. We worked
+the day numbers out separately in Python before writing the expected values.
+
+**Coverage isn't correctness.** 100% means every line ran, not that every
+answer is right. The invariant and the boundary cases are what give
+confidence.
