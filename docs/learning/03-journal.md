@@ -268,3 +268,52 @@ the day numbers out separately in Python before writing the expected values.
 **Coverage isn't correctness.** 100% means every line ran, not that every
 answer is right. The invariant and the boundary cases are what give
 confidence.
+
+## 2026-12-22: Project 1, Step 5: one cell per week
+
+`BuildWeeks(birthDate, now, targetYears) ([]Week, error)` returns the whole
+grid: one `Week` per cell with its index, row, week-of-row, date range and
+status. That's the data the frontend will draw.
+
+**Inclusive `End`.** These are dates, not moments in time, and "14–20 March" is
+how a person reads a week, so `End` is the week's last day. The next cell
+starts the day after. An exclusive end is common in code, but our arithmetic
+already lives in `daysBetween`, so readability won.
+
+**The week-53 rule, visible in the data.** Weeks 1–51 are 7 days. Week 52
+runs to the day before the next birthday: 8 days in a 365-day row, 9 in a
+366-day one.
+
+**Gotcha: a 366-day row doesn't need a 29 February inside it.** For someone
+born on 29 February, the row from 28 Feb 2003 to 28 Feb 2004 contains no
+leap day, yet it's 366 days long: the *next* birthday moves from the 28th to
+the 29th. Checking the dates in Python before writing the test caught this.
+The doc comment now says "when the row is 366 days long" rather than
+"when it contains a leap day".
+
+**Status comes from the counter.** `BuildWeeks` calls `BuildSummary` and
+reads each cell's status off its counts (`statusAt`). The grid can't
+disagree with the counter, and the clamping (future birth, past the target)
+comes for free. (The Step 4 note said Step 5 would reuse `weekPosition`
+directly; going through `BuildSummary` reuses it one level up, which is
+simpler.)
+
+**Slices: length vs capacity.** `make([]Week, 0, s.TotalWeeks)` creates an
+empty slice with room for every cell, so `append` never has to allocate a
+bigger array and copy. Preallocate when you know the size.
+
+**Range over an int (Go 1.22+).** `for year := range targetYears` counts
+0..targetYears-1, the modern way to write a counting loop.
+
+**Range loops copy.** `for _, w := range weeks` gives a *copy* of each
+`Week`. Changing `w.Status` would change nothing in the slice; you'd write
+`weeks[i].Status = ...`. The tests only read, so copies are fine there.
+
+**Property tests, and proving they bite.** Rather than listing thousands of
+expected cells, the tests check rules every grid must satisfy, across five
+lives: right size, indexes in order, no gaps or overlaps in time, rows
+starting on birthdays, week lengths of 7 / 8–9, past-cell count ==
+`WeeksLived`, and exactly one current cell whose range contains today. To
+check the tests can actually fail, we briefly broke week 52's end date: the
+gap check failed immediately ("week 52 ends 1991-03-12, week 53 starts
+1991-03-14"). Then we restored the file.
