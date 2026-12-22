@@ -48,7 +48,17 @@ Tracking status against [00-roadmap.md](./00-roadmap.md).
       are clamped (`CurrentWeek` 0). `summary_test.go`: 13 cases + an invariant check
       (lived + current + remaining = total) + invalid targets. Coverage 100%.
       `docs/02-commenting-standards.md` example now returns `(Summary, error)`
-- [ ] Step 5: per-week cells with date ranges ← up next
+- [x] Step 5: `BuildWeeks(birthDate, now, targetYears) ([]Week, error)` in
+      `api/internal/life/week.go`. `Week` has `Index`, `Year`, `WeekOfYear`, and
+      `Start`/`End` as UTC-midnight dates. **Decision:** `End` is **inclusive**.
+      Rows start on birthdays; weeks 1–51 are 7 days and week 52 runs to the day
+      before the next birthday (8 or 9 days). Statuses come from `BuildSummary`'s
+      counts (`statusAt`), so the grid always matches the counter.
+      `week_test.go`: property checks (size, no gaps, rows on birthdays, week
+      lengths, current cell contains today) over 5 lives, a fixed 29 Feb row,
+      clamping and an invalid target. Coverage 100%
+- [ ] Step 6: tooling pass: `golangci-lint`, coverage, `go vet`/`gofmt`; then the
+      Project 1 wrap-up (README) ← up next
 
 ## Project 2: JSON API
 
